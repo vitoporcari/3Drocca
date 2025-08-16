@@ -1,0 +1,39 @@
+{
+  "name": "potree-powern",
+  "version": "1.8.27",
+  "description": "WebGL point cloud viewer",
+  "keywords": [
+    "point",
+    "cloud",
+    "pointcloud",
+    "octree",
+    "entwine",
+    "viewer",
+    "threejs",
+    "webgl",
+    "browser",
+    "tool"
+  ],
+  "main": "./build/index.js",
+  "scripts": {
+    "start": "gulp watch",
+    "build": "gulp build pack"
+  },
+  "dependencies": {
+    "gulp": "^4.0.2",
+    "gulp-concat": "^2.6.1",
+    "gulp-connect": "^5.7.0",
+    "json5": "^2.1.3",
+    "rollup": "^1.31.1",
+    "through": "~2.3.4",
+    "url": "^0.11.0"
+  },
+  "files": [
+    "build",
+    "package.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "author": "Markus Schütz",
+  "license": "BSD-2-CLAUSE"
+}

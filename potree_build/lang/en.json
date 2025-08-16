@@ -1,0 +1,12 @@
+{
+  "menu_scene": "Scene",
+  "menu_tools": "Tools",
+  "menu_clipping": "Clipping",
+  "menu_appearance": "Appearance",
+  "menu_navigation": "Navigation",
+  "scene_objects": "Objects",
+  "scene_properties": "Properties",
+  "tools_measurement": "Measurement",
+  "tools_annotation": "Annotation",
+  "appearance_attributes": "Attributes"
+}

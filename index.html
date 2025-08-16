@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Potree Viewer</title>
+
+<!-- CSS necessari -->
+<link rel="stylesheet" href="potree_build/libs/jquery-ui.min.css">
+<link rel="stylesheet" href="potree_build/libs/jstree/themes/default/style.min.css">
+<link rel="stylesheet" href="potree_build/libs/spectrum/spectrum.min.css">
+<link rel="stylesheet" href="potree_build/potree.css">
+<link rel="icon" href="favicon.ico">
+
+<style>
+  html,body{height:100%;margin:0;background:#111}
+  .potree_container{position:absolute;inset:0}
+  #potree_render_area{width:100%;height:100%}
+</style>
+</head>
+<body>
+<div class="potree_container">
+  <div id="potree_render_area"></div>
+  <div id="potree_sidebar_container"></div>
+</div>
+
+<!-- Dipendenze in ORDINE -->
+<script src="libs/jquery.min.js"></script>
+<script src="potree_build/libs/jquery-ui.min.js"></script>
+<script src="potree_build/libs/i18next.min.js"></script>
+<script src="potree_build/libs/jquery-i18next.min.js"></script>
+<script src="potree_build/libs/jstree/jstree.min.js"></script>
+<script src="potree_build/libs/spectrum/spectrum.min.js"></script>
+<script src="potree_build/libs/d3.v3.min.js"></script>
+
+<script src="libs/three.min.js"></script>
+<script src="potree_build/lazylibs/proj4/proj4.js"></script>
+<script src="potree_build/lazylibs/tween/tween.min.js"></script>
+<script src="potree_build/lazylibs/other/BinaryHeap.js"></script>
+<script src="potree_build/lazylibs/plasio/js/laslaz.js"></script>
+
+<!-- Potree -->
+<script src="potree_build/potree.js"></script>
+
+<script>
+// Percorsi (devono terminare con "/")
+const base = new URL('.', window.location.href);
+Potree.resourcePath = new URL('potree_build/', base).href;
+Potree.scriptPath   = Potree.resourcePath;
+
+// Viewer di base
+const viewer = new Potree.Viewer(document.getElementById("potree_render_area"));
+viewer.setEDLEnabled(true);
+viewer.setFOV(30);
+viewer.setPointBudget(10_000_000);
+viewer.setBackground("gradient");
+
+// GUI standard Potree
+viewer.loadGUI(() => {
+  // usa EN per etichette standard (puoi cambiare in "it" se hai i JSON completi)
+  viewer.setLanguage("en");
+  // mostra sezioni principali
+  $("#menu_scene").next().show();
+  $("#menu_tools").next().show();
+  $("#menu_clipping").next().show();
+  $("#menu_appearance").next().show();
+  $("#menu_navigation").next().show();
+}, document.getElementById("potree_sidebar_container"));
+
+// Helper per impostare colore in modo robusto
+function setColorRobusto(pc, maxMs=3000){
+  const start = performance.now();
+  const trySet = () => {
+    const mat = pc && pc.material;
+    const PCT = Potree && Potree.PointColorType ? Potree.PointColorType : null;
+    if (mat && PCT){
+      const attrs = mat.attributes || {};
+      const hasRGBA = Object.prototype.hasOwnProperty.call(attrs, "rgba");
+      const hasRGB  = Object.prototype.hasOwnProperty.call(attrs, "rgb");
+      if (typeof PCT.ATTRIBUTE !== "undefined" && (hasRGBA || hasRGB)) {
+        mat.pointColorType = PCT.ATTRIBUTE;
+        mat.activeAttributeName = hasRGBA ? "rgba" : "rgb";
+        return true;
+      }
+      if (typeof PCT.RGB !== "undefined") {
+        mat.pointColorType = PCT.RGB;
+        return true;
+      }
+      if ("activeAttributeName" in mat && (hasRGBA || hasRGB)){
+        mat.activeAttributeName = hasRGBA ? "rgba" : "rgb";
+        return true;
+      }
+    }
+    if (performance.now() - start < maxMs){
+      requestAnimationFrame(trySet);
+      return false;
+    }
+    return false;
+  };
+  return trySet();
+}
+
+// Carica l'EPT
+Potree.loadPointCloud("./ept.json", "Nuvola", (e) => {
+  const pc = e.pointcloud;
+  viewer.scene.addPointCloud(pc);
+
+  if (Potree.PointSizeType && typeof Potree.PointSizeType.ADAPTIVE !== "undefined") {
+    pc.material.pointSizeType = Potree.PointSizeType.ADAPTIVE;
+  }
+  pc.material.size = 1.5;
+
+  setColorRobusto(pc);
+  viewer.fitToScreen();
+});
+</script>
+</body>
+</html>
